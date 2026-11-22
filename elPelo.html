@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡El pelo! 💇</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;margin:18px 0}
+.flip-card{height:150px;perspective:1000px;cursor:pointer}
+.flip-card-inner{position:relative;width:100%;height:100%;text-align:center;transition:transform .6s;transform-style:preserve-3d}
+.flip-card.flipped .flip-card-inner{transform:rotateY(180deg)}
+.flip-card-front,.flip-card-back{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;backface-visibility:hidden;border-radius:16px;border:2px solid #ffd9c2;box-shadow:0 4px 10px rgba(0,0,0,.08);padding:10px}
+.flip-card-front{background:#FFF6EE;font-size:2.6rem}
+.flip-card-back{background:#1E9E90;color:#fff;transform:rotateY(180deg)}
+.fc-word{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:1.05rem}
+.fc-translation,.flip-hint{font-size:.85rem;opacity:.85}
+.flip-audio-btn{position:absolute;top:8px;right:8px;width:30px;height:30px;border:none;border-radius:50%;background:rgba(255,255,255,.3);color:#fff;cursor:pointer}
+.body-wrap{position:relative;width:280px;max-width:100%;aspect-ratio:2/3}
+.body-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.body-wrap input,.body-wrap .hot{position:absolute;width:32px;height:32px;transform:translate(-50%,-50%);text-align:center;padding:0;border:2px solid #1E9E90;border-radius:8px}
+.body-wrap .hot{width:38px;height:38px;border-radius:50%;border-style:dashed;background:rgba(30,158,144,.12);cursor:pointer}
+.hot.ok{background:#8fd9a8}.hot.no{background:#ffb3a8}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;margin:10px 0}
+.song-line{font-size:1.1rem;line-height:2.3;margin:8px 0}
+.song-line input{width:95px;text-align:center}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.lee-item{margin:10px 0;font-size:1.05rem}
+.read-box{background:#FFF6EE;border:2px solid #ffd9c2;border-radius:16px;padding:12px 14px;max-width:320px;flex:1 1 240px;line-height:1.5}
+.code-table{display:flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:.75rem;margin:10px 0}
+.code-table span{border:1px solid #ffd9c2;padding:2px 5px;border-radius:4px;background:#FFF6EE;text-align:center}
+.code-word{display:inline-flex;gap:4px;margin:8px 12px 8px 0}
+.code-cell{display:flex;flex-direction:column;align-items:center;font-size:.8rem}
+.code-cell input{width:30px;text-align:center;padding:0}
+.sent-seq{text-align:center;min-height:2em;font-size:1.1rem;margin:6px 0}
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <div class="flag">¡HOLA!</div><div class="flag">ELE</div><div class="flag">CURSO</div>
+  <div class="flag">NIÑOS</div><div class="flag">JUEGA</div><div class="flag">APRENDE</div>
+</div>
+
+<header>
+  <h1><a href="index.html" class="logo-link">MUNDO ELE</a></h1>
+  <p>Aprende español de forma divertida 🌟</p>
+</header>
+
+<nav class="navbar" id="navbar-container"></nav>
+
+<main>
+
+  <section class="card" id="cardFlash">
+    <h2>0. 🔄 Flashcards <span class="badge">El pelo</span></h2>
+    <p class="instructions">Click each card to flip it and reveal the Spanish phrase.</p>
+    <div class="flip-grid" id="flipGrid"></div>
+  </section>
+
+  <section class="card" id="card1">
+    <h2>1. 🎯 Sort the Words <span class="badge">Vocabulary</span></h2>
+    <p class="instructions">Click a category to select it, then click the words that belong there. Place them all!</p>
+    <div class="objects-pool" id="objectsPool"></div>
+    <div class="rooms-board" id="roomsBoard"></div>
+    <button class="check-btn" onclick="checkRooms()">Check</button>
+    <div class="feedback" id="fb1"></div>
+  </section>
+
+  <section class="card" id="card2">
+    <h2>2. ✍️ Say it in Spanish <span class="badge">Vocabulary</span></h2>
+    <p class="instructions">Look at the picture and the English. Write the phrase in Spanish.</p>
+    <div class="num-grid" id="numGrid"></div>
+    <button class="check-btn" onclick="grade('#numGrid','fb2',2,'Excellent! You know your phrases. 🌟')">Check</button>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <section class="card" id="card3">
+    <h2>3. 🗣️ Build a Sentence <span class="badge">tener · ser</span></h2>
+    <p class="instructions">Choose a person and a description. <b>Tener</b>: tengo, tienes, tiene. <b>Ser</b>: soy, eres, es.</p>
+    <div class="birthday-box">
+      <div class="cake">🙋‍♀️💇</div>
+      <div><select id="whoSel"></select> <select id="hairSel"></select></div>
+      <div class="birthday-sentence" id="sent1"></div>
+    </div>
+    <div class="birthday-box">
+      <div class="cake">🧑‍🤝‍🧑</div>
+      <div><select id="who2Sel"></select> <select id="colorSel"></select></div>
+      <div class="birthday-sentence" id="sent2"></div>
+    </div>
+  </section>
+
+  <section class="card" id="card4">
+    <h2>4. ✏️ Complete the Missing Letter</h2>
+    <p class="instructions">Write the letter that's missing in each word.</p>
+    <div class="fill-grid" id="fillGrid"></div>
+    <button class="check-btn" onclick="grade('#fillGrid','fb4',4,'Amazing! You know all the words. 🏆')">Check</button>
+    <div class="feedback" id="fb4"></div>
+  </section>
+
+  <section class="card" id="card5">
+    <h2>5. 🔤 Unscramble the Letters</h2>
+    <p class="instructions">The letters of each word are mixed up. Write the correct word!</p>
+    <div class="scramble-grid" id="scrambleGrid"></div>
+    <button class="check-btn" onclick="grade('#scrambleGrid','fb5',5,'You unscrambled them all! 🌟')">Check</button>
+    <div class="feedback" id="fb5"></div>
+  </section>
+
+  <section class="card" id="card6">
+    <h2>6. 🔎 Word Search</h2>
+    <p class="instructions">Click the letters, in order, to spell out each word on the list. Click the last letter again to remove it.</p>
+    <div class="wordsearch-wrap">
+      <div class="ws-grid" id="wsGrid"></div>
+      <div class="ws-words" id="wsWords"></div>
+    </div>
+    <button class="check-btn" onclick="clearSel()">Clear selection</button>
+    <div class="feedback" id="fb6"></div>
+  </section>
+
+  <section class="card" id="card7">
+    <h2>7. 🃏 Memory Match: Icon and Phrase</h2>
+    <p class="instructions">Find the pairs: the icon with its phrase.</p>
+    <div class="memory-grid" id="memoryGrid"></div>
+    <div class="memory-status" id="memoryStatus">Pairs found: 0 / 6</div>
+  </section>
+
+  <section class="card" id="card8">
+    <h2>8. 📖 Escucha y lee <span class="badge">Verdadero o Falso</span></h2>
+    <p class="instructions">Read (or listen to) the three texts. Then answer Verdadero (V) or Falso (F).</p>
+    <div class="row" style="align-items:stretch">
+      <div class="read-box"><b>🟢 YESI</b><br>Soy un monstruo verde. Me llamo YESI. Tengo el pelo liso y moreno. Tengo tres ojos rojos, dos orejas grandes y dos pies grandes.<br><button class="check-btn" data-say="Soy un monstruo verde. Me llamo Yesi. Tengo el pelo liso y moreno. Tengo tres ojos rojos, dos orejas grandes y dos pies grandes.">🔊</button></div>
+      <div class="read-box"><b>🟠 YIRA</b><br>Yo me llamo YIRA. Soy naranja, verde y morada. Tengo el pelo rizado y castaño. Tengo un ojo azul, dos orejas pequeñas y cuatro pies pequeños.<br><button class="check-btn" data-say="Yo me llamo Yira. Soy naranja, verde y morada. Tengo el pelo rizado y castaño. Tengo un ojo azul, dos orejas pequeñas y cuatro pies pequeños.">🔊</button></div>
+      <div class="read-box"><b>🐶 El perro</b><br>Tengo el pelo marrón claro, cuatro patas y una cola.<br><button class="check-btn" data-say="Tengo el pelo marrón claro, cuatro patas y una cola.">🔊</button></div>
+    </div>
+    <div id="tfGrid"></div>
+    <button class="check-btn" onclick="grade('#tfGrid','fb8',8,'Perfect reading! 📖🎉')">Check</button>
+    <div class="feedback" id="fb8"></div>
+  </section>
+
+  <section class="card" id="card9">
+    <h2>9. 🎨 Completa y colorea <span class="badge">Worksheet</span></h2>
+    <p class="instructions">Look at the colors of the hair and the eyes. Complete the sentence. (Black hair: choose <i>negro</i>.)</p>
+    <div id="colorGrid"></div>
+    <button class="check-btn" onclick="grade('#colorGrid','fb9',9,'Great! Every color is right. 🎨')">Check</button>
+    <div class="feedback" id="fb9"></div>
+  </section>
+
+  <section class="card" id="card10">
+    <h2>10. 🧩 Lee y completa <span class="badge">Worksheet</span></h2>
+    <p class="instructions">Read the English description and choose the right Spanish word.</p>
+    <div class="bank" id="leeBank"></div>
+    <div id="leeGrid"></div>
+    <button class="check-btn" onclick="grade('#leeGrid','fb10',10,'Excellent reading! 📖')">Check</button>
+    <div class="feedback" id="fb10"></div>
+  </section>
+
+  <section class="card" id="card11">
+    <h2>11. 👂 Escucha y elige <span class="badge">Listening</span></h2>
+    <p class="instructions">Listen to the Spanish phrase. Then click the correct English meaning.</p>
+    <div class="birthday-sentence" id="tPrompt" style="text-align:center"></div>
+    <div class="bank" id="tOpts"></div>
+    <button class="check-btn" onclick="tSay()">🔊 Listen again</button>
+    <div class="feedback" id="fb11"></div>
+  </section>
+
+  <section class="card" id="card12">
+    <h2>12. 🔐 Descubre el mensaje <span class="badge">Worksheet</span></h2>
+    <p class="instructions">Each number is a letter. Use the code to write the secret message. Then draw it on paper!</p>
+    <div class="code-table" id="codeTable"></div>
+    <div id="msgGrid"></div>
+    <button class="check-btn" onclick="grade('#msgGrid','fb12',12,'You cracked the code! 🔐🎉')">Check</button>
+    <div class="feedback" id="fb12"></div>
+  </section>
+
+  <section class="card" id="card13">
+    <h2>13. 🧱 Ordena la frase</h2>
+    <p class="instructions">Click the words in the right order to build each sentence.</p>
+    <div id="ordGrid"></div>
+    <div class="feedback" id="fb13"></div>
+  </section>
+
+</main>
+
+<div id="footer-container"></div>
+
+<script>
+fetch('navbar.html').then(r=>r.text()).then(d=>{
+  document.getElementById('navbar-container').innerHTML=d;
+  const items=document.querySelectorAll('.nav-item');
+  items.forEach(it=>{const l=it.querySelector('.nav-link');
+    if(l)l.addEventListener('click',e=>{if(innerWidth<=768){e.preventDefault();items.forEach(o=>o!==it&&o.classList.remove('active'));it.classList.toggle('active');}});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.nav-item'))items.forEach(i=>i.classList.remove('active'));});
+}).catch(e=>console.error('Error al cargar la navbar:',e));
+fetch('footer.html').then(r=>r.text()).then(d=>{document.getElementById('footer-container').innerHTML=d;}).catch(e=>console.error('Error al cargar el footer:',e));
+</script>
+
+<script>
+/* ---------- VOCABULARY ---------- */
+const P="pelo rubio|blond hair|👱|c;pelo castaño|brown hair|🟤|c;pelo moreno|black hair|⬛|c;pelo negro|black hair|⚫|c;pelo corto|short hair|✂️|t;pelo largo|long hair|📏|t;pelo liso|straight hair|➖|t;pelo ondulado|wavy hair|🌊|t;pelo rizado|curly hair|🌀|t;ojos azules|blue eyes|🔵|o;ojos verdes|green eyes|🟢|o;ojos marrones|brown eyes|🟠|o;ojos negros|black eyes|🖤|o;nariz grande|big nose|🤡|s;nariz pequeña|small nose|🐭|s;orejas grandes|big ears|🐘|s;orejas pequeñas|small ears|🐁|s;boca grande|big mouth|🐸|s;boca pequeña|small mouth|🐥|s"
+  .split(';').map(s=>{const[word,en,icon,cat]=s.split('|');return{word,en,icon,cat};});
+const CATS=["c","t","o","s"];
+const CAT_LABELS={c:"Color del pelo",t:"Tipo de pelo",o:"Color de ojos",s:"Tamaño"};
+const CAT_ICONS={c:"🎨",t:"💇",o:"👀",s:"📏"};
+const $=id=>document.getElementById(id);
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+const cap=w=>w[0].toUpperCase()+w.slice(1);
+const PI=w=>P.find(p=>p.word===w);
+function mkOpts(sel,arr){arr.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);});}
+
+function speakSpanish(text,rate=.85){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=rate;speechSynthesis.speak(u);
+}
+let starsEarned=0;
+function earnStar(n){
+  if(n<=starsEarned)return;
+  starsEarned=n;
+  document.querySelectorAll('.star').forEach(s=>{if(parseInt(s.dataset.i)<=starsEarned)s.classList.add('on');});
+  launchConfetti();
+}
+function launchConfetti(){
+  const layer=document.createElement('div');layer.className='confetti-layer';document.body.appendChild(layer);
+  const colors=['#FF6B5A','#1E9E90','#FFC857','#FF8FA3','#5EA0D0'];
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';p.style.background=colors[Math.random()*5|0];
+    p.style.animationDuration=(2+Math.random()*1.5)+'s';p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    layer.appendChild(p);
+  }
+  setTimeout(()=>layer.remove(),3600);
+}
+function normalize(s){
+  return s.trim().toLowerCase().replace(/á/g,"a").replace(/é/g,"e").replace(/í/g,"i").replace(/ó/g,"o").replace(/ú/g,"u").replace(/\s+/g," ");
+}
+const nz=s=>normalize(s).replace(/^(el|la|los|las) /,'');
+/* Generic checker: every input/select inside `sel` has data-answer (articles are optional) */
+function grade(sel,fb,n,ok){
+  const ins=document.querySelectorAll(sel+' input,'+sel+' select');let c=0;
+  ins.forEach(i=>{const g=nz(i.value)===nz(i.dataset.answer);i.classList.toggle('correct',g);i.classList.toggle('wrong',!g);if(g)c++;});
+  const f=$(fb),all=c===ins.length;
+  f.textContent=all?ok:`${c} out of ${ins.length} correct. The red ones need review.`;
+  f.className='feedback '+(all?'good':'bad');
+  if(all)earnStar(n);
+}
+
+/* ---------- 0. FLASHCARDS ---------- */
+P.forEach(a=>{
+  const card=document.createElement('div');card.className='flip-card';
+  card.innerHTML=`<div class="flip-card-inner">
+    <div class="flip-card-front"><div>${a.icon}</div><div class="flip-hint">${a.en}</div></div>
+    <div class="flip-card-back"><button type="button" class="flip-audio-btn" aria-label="Play pronunciation">🔊</button>
+      <div class="fc-word">${a.word}</div><div class="fc-translation">${a.en}</div></div></div>`;
+  card.onclick=()=>{const was=card.classList.contains('flipped');card.classList.toggle('flipped');if(!was)speakSpanish(a.word);};
+  card.querySelector('.flip-audio-btn').onclick=e=>{e.stopPropagation();speakSpanish(a.word);};
+  $('flipGrid').appendChild(card);
+});
+
+/* ---------- 1. SORT ---------- */
+let selCat=null;const placed={};const slots={};
+shuf(P).forEach(o=>{
+  const b=document.createElement('button');b.className='object-chip';b.textContent=o.icon+' '+o.word;
+  b.onclick=()=>{
+    if(!selCat){$('fb1').textContent="First click a category, then click the word. 🎯";$('fb1').className='feedback bad';return;}
+    const t=document.createElement('span');t.className='item-tag';t.dataset.word=o.word;t.textContent=o.word;
+    slots[selCat].querySelector('.items').appendChild(t);placed[o.word]=selCat;b.disabled=true;
+  };
+  $('objectsPool').appendChild(b);
+});
+CATS.forEach(c=>{
+  const s=document.createElement('div');s.className='room-slot';
+  s.innerHTML=`<h3>${CAT_ICONS[c]} ${CAT_LABELS[c]}</h3><div class="items"></div><div class="hint-select">click to select</div>`;
+  s.onclick=()=>{Object.values(slots).forEach(x=>x.classList.remove('active'));s.classList.add('active');selCat=c;};
+  $('roomsBoard').appendChild(s);slots[c]=s;
+});
+function checkRooms(){
+  const fb=$('fb1');
+  if(Object.keys(placed).length<P.length){fb.textContent=`Place all ${P.length} words first. 💇`;fb.className='feedback bad';return;}
+  let c=0;
+  P.forEach(o=>{const t=document.querySelector(`.item-tag[data-word="${o.word}"]`),g=placed[o.word]===o.cat;
+    t.classList.toggle('correct',g);t.classList.toggle('wrong',!g);if(g)c++;});
+  if(c===P.length){fb.textContent="Perfect! 🎉 Every word is in the right place.";fb.className='feedback good';earnStar(1);}
+  else{fb.textContent=`You have ${c} out of ${P.length} correct. Try again!`;fb.className='feedback bad';}
+}
+
+/* ---------- 2. SAY IT IN SPANISH ---------- */
+["pelo rubio","pelo castaño","pelo corto","pelo largo","pelo liso","pelo ondulado","pelo rizado","nariz grande","orejas pequeñas"].forEach(w=>{
+  const p=PI(w),d=document.createElement('div');d.className='num-item';
+  d.innerHTML=`<div class="digit">${p.icon}</div><small>${p.en}</small><input type="text" data-answer="${w}" placeholder="write here...">`;
+  $('numGrid').appendChild(d);
+});
+
+/* ---------- 3. SENTENCES (tener / ser) ---------- */
+const WHO=[["yo","Yo"],["tú","Tú"],["él","Él"],["ella","Ella"]];
+const TENER={yo:'tengo',tú:'tienes',él:'tiene',ella:'tiene'},SER={yo:'soy',tú:'eres',él:'es',ella:'es'};
+mkOpts($('whoSel'),WHO);mkOpts($('who2Sel'),WHO);
+mkOpts($('hairSel'),["rubio","castaño","moreno","negro","corto","largo","liso","ondulado","rizado"].map(h=>[h,h]));
+mkOpts($('colorSel'),[["rubio","rubio / rubia"],["castaño","castaño / castaña"],["moreno","moreno / morena"]]);
+const fem=c=>c.slice(0,-1)+'a';
+function upd1(){const w=$('whoSel').value,h=$('hairSel').value;
+  $('sent1').innerHTML=`<b>${cap(w)}</b> <b>${TENER[w]}</b> el pelo <b>${h}</b>.`;earnStar(3);}
+function upd2(){const w=$('who2Sel').value,c=$('colorSel').value;
+  const adj=w==='ella'?fem(c):w==='él'?c:`${c} / ${fem(c)}`;
+  $('sent2').innerHTML=`<b>${cap(w)}</b> <b>${SER[w]}</b> <b>${adj}</b>.`;earnStar(3);}
+$('whoSel').onchange=$('hairSel').onchange=upd1;$('who2Sel').onchange=$('colorSel').onchange=upd2;upd1();upd2();
+
+/* ---------- 4. MISSING LETTER ---------- */
+[["rubio",1],["castaño",3],["moreno",2],["rizado",2],["ondulado",3],["largo",2],["corto",2],["liso",1],["azules",2],["verdes",2]].forEach(([w,i])=>{
+  const d=document.createElement('div');d.className='fill-item';
+  d.innerHTML=`<span>${w.slice(0,i)}</span><input maxlength="1" data-answer="${w[i]}"><span>${w.slice(i+1)}</span>`;
+  $('fillGrid').appendChild(d);
+});
+
+/* ---------- 5. UNSCRAMBLE ---------- */
+function scramble(w){let r;do{r=shuf(w.split('')).join('');}while(r===w);return r;}
+["rubio","largo","corto","liso","rizado","ondulado"].forEach(w=>{
+  const d=document.createElement('div');d.className='scramble-item';
+  d.innerHTML=`<div class="scramble-word">${scramble(w).toUpperCase()}</div><input type="text" data-answer="${w}" placeholder="write the word...">`;
+  $('scrambleGrid').appendChild(d);
+});
+
+/* ---------- 6. WORD SEARCH ---------- */
+const WS=10,WW=["rubio","castaño","rizado","liso","largo"];
+const G=Array.from({length:WS},()=>Array(WS).fill(null));
+WW.forEach(w=>{for(let t=0;t<300;t++){
+  const d=[[0,1],[1,0],[1,1]][Math.random()*3|0];
+  const r=Math.random()*(d[0]?WS-w.length+1:WS)|0,c=Math.random()*(d[1]?WS-w.length+1:WS)|0;
+  const cells=[...w].map((_,i)=>[r+d[0]*i,c+d[1]*i]);
+  if(cells.every(([y,x],i)=>!G[y][x]||G[y][x]===w[i])){cells.forEach(([y,x],i)=>G[y][x]=w[i]);break;}
+}});
+const ABC="ABCDEFGHIJKLMNÑOPQRSTUVWXYZ";
+const wsC=[];let wsSel=[];const wsFound=new Set();
+for(let r=0;r<WS;r++){wsC.push([]);for(let c=0;c<WS;c++){
+  if(!G[r][c])G[r][c]=ABC[Math.random()*ABC.length|0];
+  const el=document.createElement('div');el.className='ws-cell';el.textContent=G[r][c].toUpperCase();
+  el.onclick=()=>toggleCell(r,c,el);$('wsGrid').appendChild(el);wsC[r].push(el);
+}}
+WW.forEach(w=>{const d=document.createElement('div');d.id='wsword-'+w;d.textContent='• '+w;$('wsWords').appendChild(d);});
+function toggleCell(r,c,el){
+  if(el.classList.contains('found'))return;
+  const i=wsSel.findIndex(s=>s[0]===r&&s[1]===c);
+  if(i===wsSel.length-1&&i!==-1){wsSel.pop();el.classList.remove('selected');return;}
+  if(i!==-1)return;
+  wsSel.push([r,c]);el.classList.add('selected');
+  const w=wsSel.map(([y,x])=>G[y][x]).join('');
+  if(WW.includes(w)&&!wsFound.has(w)){
+    wsFound.add(w);wsSel.forEach(([y,x])=>{wsC[y][x].classList.remove('selected');wsC[y][x].classList.add('found');});
+    $('wsword-'+w).classList.add('found-word');wsSel=[];
+    const fb=$('fb6');fb.className='feedback good';
+    if(wsFound.size===WW.length){fb.textContent="You found all the hidden words! 🔎🎉";earnStar(6);}
+    else fb.textContent=`Nice! You found "${w}". Keep looking.`;
+  }
+}
+function clearSel(){wsSel.forEach(([r,c])=>wsC[r][c].classList.remove('selected'));wsSel=[];}
+
+/* ---------- 7. MEMORY ---------- */
+const MP=[["👱","pelo rubio"],["✂️","pelo corto"],["🌀","pelo rizado"],["🌊","pelo ondulado"],["🔵","ojos azules"],["🟢","ojos verdes"]];
+let mf=[],mm=0,ml=false;
+shuf(MP.flatMap((p,i)=>[[i,p[0]],[i,p[1]]])).forEach(([pair,label])=>{
+  const el=document.createElement('div');el.className='mem-card';el.textContent='?';
+  el.onclick=()=>{
+    if(ml||el.dataset.s)return;
+    el.textContent=label;el.classList.add('flipped');el.dataset.s=1;mf.push({el,pair});
+    if(mf.length<2)return;
+    ml=true;const[a,b]=mf;
+    if(a.pair===b.pair){
+      [a,b].forEach(x=>x.el.classList.replace('flipped','matched'));mm++;mf=[];ml=false;
+      $('memoryStatus').textContent=mm===MP.length?"You found all the pairs! 🃏🎉":`Pairs found: ${mm} / ${MP.length}`;
+      if(mm===MP.length)earnStar(7);
+    }else setTimeout(()=>{[a,b].forEach(x=>{x.el.textContent='?';x.el.classList.remove('flipped');delete x.el.dataset.s;});mf=[];ml=false;},800);
+  };
+  $('memoryGrid').appendChild(el);
+});
+
+/* ---------- 8. ESCUCHA Y LEE (V / F) ---------- */
+document.querySelectorAll('[data-say]').forEach(b=>b.onclick=()=>speakSpanish(b.dataset.say));
+[["Yesi tiene el pelo liso.","V"],["Yesi tiene tres ojos azules.","F"],["Yira tiene el pelo rizado.","V"],["Yira tiene las orejas grandes.","F"],["Yesi tiene dos pies grandes.","V"],["Yira tiene cuatro pies pequeños.","V"]].forEach(([t,a])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${t} → <select data-answer="${a}"></select>`;
+  mkOpts(d.querySelector('select'),[["","..."],["V","V (Verdadero)"],["F","F (Falso)"]]);
+  $('tfGrid').appendChild(d);
+});
+
+/* ---------- 9. COMPLETA Y COLOREA ---------- */
+const HAIRC={rubio:"#f2d16b",castaño:"#7a4a2a",negro:"#111"},EYEC={azules:"#3a7bd5",verdes:"#3aa655",marrones:"#8b5a2b",negros:"#111"};
+const sw=c=>`<span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #c9a58b;vertical-align:middle"></span>`;
+[["rubio","azules"],["castaño","verdes"],["negro","marrones"],["rubio","negros"]].forEach(([h,e])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${sw(HAIRC[h])} pelo · ${sw(EYEC[e])} ojos → Tengo el pelo <select data-answer="${h}"></select> y los ojos <select data-answer="${e}"></select>.`;
+  const [s1,s2]=d.querySelectorAll('select');
+  mkOpts(s1,[["","..."],...["castaño","rubio","negro"].map(x=>[x,x])]);
+  mkOpts(s2,[["","..."],...["azules","negros","marrones","verdes"].map(x=>[x,x])]);
+  $('colorGrid').appendChild(d);
+});
+
+/* ---------- 10. LEE Y COMPLETA ---------- */
+const LEE=[["🙋 a girl with long hair","largo"],["🙋 a boy with curly hair","rizado"],["🙋 a boy with straight hair","liso"],["🙋 a girl with short hair","corto"],["🙋 a boy with wavy hair","ondulado"]];
+$('leeBank').innerHTML=shuf(LEE).map(l=>`<span class="item-tag">${l[1]}</span>`).join('');
+LEE.forEach(([h,w])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${h} → Tiene el pelo <select data-answer="${w}"></select>.`;
+  mkOpts(d.querySelector('select'),[["","..."],...shuf(LEE).map(l=>[l[1],l[1]])]);
+  $('leeGrid').appendChild(d);
+});
+
+/* ---------- 11. ESCUCHA Y ELIGE ---------- */
+const tq=shuf(P).slice(0,8);let ti=0;
+function tSay(){if(ti<tq.length)speakSpanish(tq[ti].word);}
+function tShow(){
+  const box=$('tOpts');box.innerHTML='';
+  if(ti>=tq.length){$('tPrompt').textContent='¡Muy bien! 🎉';return;}
+  $('tPrompt').textContent=`👂 ${ti+1} / ${tq.length}`;
+  const cur=tq[ti],others=shuf(P.filter(p=>p.en!==cur.en)).slice(0,3);
+  shuf([cur,...others]).forEach(o=>{
+    const b=document.createElement('button');b.className='object-chip';b.textContent=o.icon+' '+o.en;
+    b.onclick=()=>{
+      const fb=$('fb11');
+      if(o.en===cur.en){
+        ti++;
+        if(ti>=tq.length){tShow();fb.textContent="You understood everything! 👂🌟";fb.className='feedback good';earnStar(11);}
+        else{fb.textContent='Correct! ✅';fb.className='feedback good';tShow();tSay();}
+      }else{fb.textContent='Not that one. Listen again! 👂';fb.className='feedback bad';}
+    };
+    box.appendChild(b);
+  });
+}
+tShow();setTimeout(tSay,300);
+
+/* ---------- 12. DESCUBRE EL MENSAJE ---------- */
+const ALPHA="abcdefghijklmnñopqrstuvwxyz";
+$('codeTable').innerHTML=[...ALPHA].map((l,i)=>`<span>${l}<br>${i+1}</span>`).join('');
+"tiene el pelo verde, tres ojos amarillos y la nariz grande".split(' ').forEach(word=>{
+  const w=document.createElement('div');w.className='code-word';
+  [...word].forEach(ch=>{
+    const i=ALPHA.indexOf(ch),c=document.createElement('div');c.className='code-cell';
+    c.innerHTML=i>=0?`<input maxlength="1" data-answer="${ch}"><span>${i+1}</span>`:`<span>${ch}</span>`;
+    w.appendChild(c);
+  });
+  $('msgGrid').appendChild(w);
+});
+
+/* ---------- 13. ORDENA LA FRASE ---------- */
+const ORD=["Tengo el pelo largo y rubio","Ella tiene los ojos verdes","Él tiene las orejas grandes","Tú tienes el pelo corto y liso"];
+const ordDone=new Set();
+ORD.forEach((sent,idx)=>{
+  const words=sent.split(' '),box=document.createElement('div');box.className='lee-item';
+  box.innerHTML=`<div class="bank"></div><div class="sent-seq"></div><button class="check-btn">Start again</button>`;
+  const bank=box.querySelector('.bank'),seq=box.querySelector('.sent-seq');let sel=[];
+  const render=()=>{
+    bank.innerHTML='';
+    shuf(words).forEach(w=>{
+      const b=document.createElement('button');b.className='object-chip';b.textContent=w;
+      b.onclick=()=>{
+        sel.push(w);b.disabled=true;seq.textContent=sel.join(' ');
+        if(sel.length===words.length){
+          const fb=$('fb13');
+          if(sel.join(' ')===sent){ordDone.add(idx);seq.textContent='✅ '+sent+'.';speakSpanish(sent);
+            if(ordDone.size===ORD.length){fb.textContent="All the sentences are perfect! 🧱🎉";fb.className='feedback good';earnStar(13);}
+            else{fb.textContent='';}}
+          else{fb.textContent="Not quite. Press “Start again” and try that sentence again.";fb.className='feedback bad';}
+        }
+      };
+      bank.appendChild(b);
+    });
+  };
+  box.querySelector('button.check-btn').onclick=()=>{sel=[];seq.textContent='';ordDone.delete(idx);$('fb13').textContent='';render();};
+  render();$('ordGrid').appendChild(box);
+});
+</script>
+</body>
+</html>
