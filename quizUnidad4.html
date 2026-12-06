@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¡Quiz! El cuerpo, la cara y el pelo 🏁</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+.body-wrap{position:relative;width:280px;max-width:100%;aspect-ratio:2/3}
+.body-wrap svg{position:absolute;inset:0;width:100%;height:100%}
+.body-wrap .hot{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);text-align:center;padding:0;border:2px dashed #1E9E90;border-radius:50%;background:rgba(30,158,144,.12);cursor:pointer}
+.hot.ok{background:#8fd9a8}.hot.no{background:#ffb3a8}
+.row{display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:center;margin:10px 0}
+.bank{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+.lee-item{margin:10px 0;font-size:1.05rem}
+.read-box{background:#FFF6EE;border:2px solid #ffd9c2;border-radius:16px;padding:12px 14px;max-width:420px;line-height:1.5;margin:0 auto 12px}
+.sent-seq{text-align:center;min-height:2em;font-size:1.1rem;margin:6px 0}
+.sub-title{font-family:'Baloo 2',sans-serif;font-weight:700;margin:14px 0 4px}
+.live-score{position:sticky;top:8px;z-index:5;margin:0 auto 14px;max-width:260px;text-align:center;background:#1E9E90;color:#fff;border-radius:999px;padding:6px 14px;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.res-row{display:flex;justify-content:space-between;gap:12px;max-width:380px;margin:4px auto;padding:4px 10px;border-radius:8px;background:#FFF6EE}
+.res-big{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:2.4rem;text-align:center;margin:8px 0}
+</style>
+</head>
+<body>
+
+<div class="banner" id="banner">
+  <div class="flag">¡HOLA!</div><div class="flag">ELE</div><div class="flag">CURSO</div>
+  <div class="flag">NIÑOS</div><div class="flag">JUEGA</div><div class="flag">APRENDE</div>
+</div>
+
+<header>
+  <h1><a href="index.html" class="logo-link">MUNDO ELE</a></h1>
+  <p>Aprende español de forma divertida 🌟</p>
+</header>
+
+<nav class="navbar" id="navbar-container"></nav>
+
+<main>
+
+  <section class="card" id="intro">
+    <h2>🏁 Quiz de la unidad <span class="badge">El cuerpo · La cara · El pelo</span></h2>
+    <p class="instructions">Do the 20 parts and press <b>Check</b> in each one. At the end, press <b>See my result</b>. Good luck! 🍀</p>
+    <div class="live-score" id="liveScore">Score: 0 / 0</div>
+  </section>
+
+  <section class="card" id="card1">
+    <h2>1. 👂 Escucha y elige <span class="badge">Listening</span></h2>
+    <p class="instructions">Press 🔊, listen to the Spanish, and choose the English meaning.</p>
+    <div id="listenGrid"></div>
+    <button class="check-btn" onclick="grade('#listenGrid','fb1','s1')">Check</button>
+    <div class="feedback" id="fb1"></div>
+  </section>
+
+  <section class="card" id="card2">
+    <h2>2. ✍️ ¿Qué es? <span class="badge">Vocabulary</span></h2>
+    <p class="instructions">Look at each picture and write the body part, in Spanish.</p>
+    <div class="num-grid" id="picGrid"></div>
+    <button class="check-btn" onclick="grade('#picGrid','fb2','s2')">Check</button>
+    <div class="feedback" id="fb2"></div>
+  </section>
+
+  <section class="card" id="card3">
+    <h2>3. 🔠 El, la, los, las <span class="badge">Artículos</span></h2>
+    <p class="instructions">Choose the correct article for each word.</p>
+    <div id="artGrid"></div>
+    <button class="check-btn" onclick="grade('#artGrid','fb3','s3')">Check</button>
+    <div class="feedback" id="fb3"></div>
+  </section>
+
+  <section class="card" id="card4">
+    <h2>4. 🗣️ Mi, tu, mis, tus <span class="badge">Grammar</span></h2>
+    <p class="instructions">Choose <b>mi / mis</b> (me) or <b>tu / tus</b> (you).</p>
+    <div id="posGrid"></div>
+    <button class="check-btn" onclick="grade('#posGrid','fb4','s4')">Check</button>
+    <div class="feedback" id="fb4"></div>
+  </section>
+
+  <section class="card" id="card5">
+    <h2>5. 💇 Tengo el pelo… <span class="badge">tener · ser</span></h2>
+    <p class="instructions">Look at the colors and complete the sentences. (Black hair: choose <i>negro</i>.)</p>
+    <div id="hairGrid"></div>
+    <div class="sub-title">Tener o ser?</div>
+    <div id="verbGrid"></div>
+    <button class="check-btn" onclick="grade('#hairGrid, #verbGrid','fb5','s5')">Check</button>
+    <div class="feedback" id="fb5"></div>
+  </section>
+
+  <section class="card" id="card6">
+    <h2>6. 📖 Escucha y lee <span class="badge">Verdadero o Falso</span></h2>
+    <p class="instructions">Read (or listen to) the text. Then answer Verdadero (V) or Falso (F).</p>
+    <div class="read-box"><b>🧒 MATEO</b><br>Me llamo Mateo. Tengo el pelo corto y rizado. Tengo los ojos verdes, la nariz pequeña y las orejas grandes.<br><button class="check-btn" id="sayMateo">🔊</button></div>
+    <div id="tfGrid"></div>
+    <button class="check-btn" onclick="grade('#tfGrid','fb6','s6')">Check</button>
+    <div class="feedback" id="fb6"></div>
+  </section>
+
+  <section class="card" id="card7">
+    <h2>7. 🕵️ ¿Qué es? <span class="badge">Riddles</span></h2>
+    <p class="instructions">Read each clue and write the part of the body, in Spanish.</p>
+    <div id="riddleGrid"></div>
+    <button class="check-btn" onclick="grade('#riddleGrid','fb7','s7')">Check</button>
+    <div class="feedback" id="fb7"></div>
+  </section>
+
+  <section class="card" id="card8">
+    <h2>8. 👆 Toca tu ___ <span class="badge">Listen &amp; touch</span></h2>
+    <p class="instructions">Listen and read the instruction. Then click that part of the body. You get the point only if you click the right part on the first try!</p>
+    <div class="birthday-sentence" id="tPrompt" style="text-align:center"></div>
+    <div class="row"><div class="body-wrap" id="touchBody"></div></div>
+    <button class="check-btn" onclick="tSay()">🔊 Listen again</button>
+    <div class="feedback" id="fb8"></div>
+  </section>
+
+  <section class="card" id="card9">
+    <h2>9. 🧱 Ordena la frase <span class="badge">Sentences</span></h2>
+    <p class="instructions">Click the words in the right order to build each sentence.</p>
+    <div id="ordGrid"></div>
+    <div class="feedback" id="fb9"></div>
+  </section>
+
+  <div id="extraCards"></div>
+
+  <section class="card" id="cardResult">
+    <h2>🏆 Mi resultado</h2>
+    <p class="instructions">Finished? Press the button to see your score.</p>
+    <button class="check-btn" onclick="showResult()">See my result</button>
+    <button class="check-btn" onclick="location.reload()">Try again 🔄</button>
+    <div id="result"></div>
+  </section>
+
+</main>
+
+<div id="footer-container"></div>
+
+<script>
+fetch('navbar.html').then(r=>r.text()).then(d=>{
+  document.getElementById('navbar-container').innerHTML=d;
+  const items=document.querySelectorAll('.nav-item');
+  items.forEach(it=>{const l=it.querySelector('.nav-link');
+    if(l)l.addEventListener('click',e=>{if(innerWidth<=768){e.preventDefault();items.forEach(o=>o!==it&&o.classList.remove('active'));it.classList.toggle('active');}});});
+  document.addEventListener('click',e=>{if(!e.target.closest('.nav-item'))items.forEach(i=>i.classList.remove('active'));});
+}).catch(e=>console.error('Error al cargar la navbar:',e));
+fetch('footer.html').then(r=>r.text()).then(d=>{document.getElementById('footer-container').innerHTML=d;}).catch(e=>console.error('Error al cargar el footer:',e));
+</script>
+
+<script>
+/* ---------- HELPERS ---------- */
+const $=id=>document.getElementById(id);
+const shuf=a=>[...a].sort(()=>Math.random()-.5);
+function mkOpts(sel,arr){arr.forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;sel.appendChild(o);});}
+function speakSpanish(text,rate=.85){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=rate;speechSynthesis.speak(u);
+}
+function normalize(s){
+  return s.trim().toLowerCase().replace(/á/g,"a").replace(/é/g,"e").replace(/í/g,"i").replace(/ó/g,"o").replace(/ú/g,"u").replace(/\s+/g," ");
+}
+const nz=s=>normalize(s).replace(/^(el|la|los|las) /,'');
+function launchConfetti(){
+  const layer=document.createElement('div');layer.className='confetti-layer';document.body.appendChild(layer);
+  const colors=['#FF6B5A','#1E9E90','#FFC857','#FF8FA3','#5EA0D0'];
+  for(let i=0;i<40;i++){
+    const p=document.createElement('div');p.className='confetti-piece';
+    p.style.left=Math.random()*100+'vw';p.style.background=colors[Math.random()*5|0];
+    p.style.animationDuration=(2+Math.random()*1.5)+'s';p.style.borderRadius=Math.random()>.5?'50%':'2px';
+    layer.appendChild(p);
+  }
+  setTimeout(()=>layer.remove(),3600);
+}
+
+/* ---------- SCORE ---------- */
+const NAMES={s1:"1. Escucha y elige",s2:"2. ¿Qué es?",s3:"3. El, la, los, las",s4:"4. Mi, tu, mis, tus",s5:"5. Tengo el pelo…",s6:"6. Verdadero o Falso",s7:"7. Adivinanzas",s8:"8. Toca tu ___",s9:"9. Ordena la frase"};
+const MAX={},scores={},done=new Set();
+function reg(id,n){MAX[id]=n;scores[id]=0;updateLive();}
+function setScore(id,c){scores[id]=c;done.add(id);updateLive();}
+function updateLive(){
+  const t=Object.values(MAX).reduce((a,b)=>a+b,0),c=Object.values(scores).reduce((a,b)=>a+b,0);
+  $('liveScore').textContent=`Score: ${c} / ${t}`;
+}
+/* Generic checker: every input/select inside `sel` has data-answer (articles are optional) */
+function grade(sel,fb,id){
+  const ins=document.querySelectorAll(sel.split(',').map(s=>s.trim()+' input,'+s.trim()+' select').join(','));let c=0;
+  ins.forEach(i=>{const g=nz(i.value)===nz(i.dataset.answer);i.classList.toggle('correct',g);i.classList.toggle('wrong',!g);if(g)c++;});
+  setScore(id,c);
+  const f=$(fb),all=c===ins.length;
+  f.textContent=all?`Perfect! ${c} / ${ins.length} 🌟`:`${c} out of ${ins.length} correct. The red ones need review.`;
+  f.className='feedback '+(all?'good':'bad');
+}
+
+/* ---------- 1. LISTENING ---------- */
+const POOL=[["pelo rizado","curly hair"],["ojos azules","blue eyes"],["rodilla","knee"],["orejas pequeñas","small ears"],["barbilla","chin"],["nariz grande","big nose"],["cejas","eyebrows"],["hombros","shoulders"],["boca pequeña","small mouth"],["pelo liso","straight hair"],["codo","elbow"],["dientes","teeth"]];
+const L=shuf(POOL).slice(0,6);reg('s1',L.length);
+L.forEach(([es,en])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`<button type="button" class="check-btn">🔊</button> → <select data-answer="${en}"></select>`;
+  d.querySelector('button').onclick=()=>speakSpanish(es);
+  const others=shuf(POOL.filter(p=>p[1]!==en)).slice(0,3).map(p=>p[1]);
+  mkOpts(d.querySelector('select'),[["","..."],...shuf([en,...others]).map(x=>[x,x])]);
+  $('listenGrid').appendChild(d);
+});
+
+/* ---------- 2. PICTURES ---------- */
+const PIC=[["👂","orejas"],["🦷","dientes"],["🤨","cejas"],["🦵","pierna"],["🦶","pie"],["✋","mano"],["🦒","cuello"],["🧎","rodilla"]];reg('s2',PIC.length);
+PIC.forEach(([i,w])=>{
+  const d=document.createElement('div');d.className='num-item';
+  d.innerHTML=`<div class="digit">${i}</div><input type="text" data-answer="${w}" placeholder="write here...">`;
+  $('picGrid').appendChild(d);
+});
+
+/* ---------- 3. ARTICLES ---------- */
+const ART=[["cabeza","la"],["ojos","los"],["brazo","el"],["orejas","las"],["rodilla","la"],["dientes","los"]];reg('s3',ART.length);
+ART.forEach(([w,a])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`<select data-answer="${a}"></select> ${w}`;
+  mkOpts(d.querySelector('select'),[["","..."],["el","el"],["la","la"],["los","los"],["las","las"]]);
+  $('artGrid').appendChild(d);
+});
+
+/* ---------- 4. MI / TU ---------- */
+const POS=[["Yo toco ___ cabeza.","mi"],["Tú tocas ___ rodillas.","tus"],["Yo toco ___ pies.","mis"],["Tú tocas ___ nariz.","tu"],["Yo toco ___ dientes.","mis"],["Tú tocas ___ boca.","tu"]];reg('s4',POS.length);
+POS.forEach(([t,a])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  const [pre,post]=t.split('___');
+  d.innerHTML=`${pre}<select data-answer="${a}"></select>${post}`;
+  mkOpts(d.querySelector('select'),[["","..."],["mi","mi"],["mis","mis"],["tu","tu"],["tus","tus"]]);
+  $('posGrid').appendChild(d);
+});
+
+/* ---------- 5. HAIR: COLORS + TENER / SER ---------- */
+const HAIRC={rubio:"#f2d16b",castaño:"#7a4a2a",negro:"#111"},EYEC={azules:"#3a7bd5",verdes:"#3aa655",marrones:"#8b5a2b",negros:"#111"};
+const sw=c=>`<span style="display:inline-block;width:26px;height:26px;border-radius:50%;background:${c};border:2px solid #c9a58b;vertical-align:middle"></span>`;
+const COL=[["rubio","azules"],["negro","marrones"]];
+const VERB=[["Yo ___ el pelo rizado.","tengo"],["Ella ___ rubia.","es"],["Tú ___ los ojos verdes.","tienes"]];
+reg('s5',COL.length*2+VERB.length);
+COL.forEach(([h,e])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${sw(HAIRC[h])} pelo · ${sw(EYEC[e])} ojos → Tengo el pelo <select data-answer="${h}"></select> y los ojos <select data-answer="${e}"></select>.`;
+  const [s1,s2]=d.querySelectorAll('select');
+  mkOpts(s1,[["","..."],...["castaño","rubio","negro"].map(x=>[x,x])]);
+  mkOpts(s2,[["","..."],...["azules","negros","marrones","verdes"].map(x=>[x,x])]);
+  $('hairGrid').appendChild(d);
+});
+VERB.forEach(([t,a])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  const [pre,post]=t.split('___');
+  d.innerHTML=`${pre}<select data-answer="${a}"></select>${post}`;
+  mkOpts(d.querySelector('select'),[["","..."],...["tengo","tienes","tiene","soy","eres","es"].map(x=>[x,x])]);
+  $('verbGrid').appendChild(d);
+});
+
+/* ---------- 6. VERDADERO / FALSO ---------- */
+$('sayMateo').onclick=()=>speakSpanish("Me llamo Mateo. Tengo el pelo corto y rizado. Tengo los ojos verdes, la nariz pequeña y las orejas grandes.");
+const TF=[["Mateo tiene el pelo largo.","F"],["Mateo tiene los ojos verdes.","V"],["Mateo tiene la nariz grande.","F"],["Mateo tiene las orejas grandes.","V"],["Mateo tiene el pelo rizado.","V"]];reg('s6',TF.length);
+TF.forEach(([t,a])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${t} → <select data-answer="${a}"></select>`;
+  mkOpts(d.querySelector('select'),[["","..."],["V","V (Verdadero)"],["F","F (Falso)"]]);
+  $('tfGrid').appendChild(d);
+});
+
+/* ---------- 7. RIDDLES ---------- */
+const RID=[["Tengo dos. Las uso para escuchar.","orejas"],["Está en la cara. Con ella como y hablo.","boca"],["Son blancos. Los cepillo después de comer.","dientes"],["Está en el medio de la pierna.","rodilla"],["Tengo cinco en cada mano.","dedos"]];reg('s7',RID.length);
+RID.forEach(([clue,w])=>{
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=`${clue} → <input type="text" data-answer="${w}" placeholder="write the word...">`;
+  $('riddleGrid').appendChild(d);
+});
+
+/* ---------- 8. TOCA TU ___ ---------- */
+const PT={cabeza:[100,35],cuello:[100,64],hombros:[120,80],brazo:[70,93],codo:[45,110],mano:[22,152],tronco:[100,115],pierna:[91,179],rodilla:[82,208],pie:[70,268]};
+const PL=new Set(["ojos","orejas","hombros","dedos"]);
+const poss=(w,p)=>p+(PL.has(w)?'s':'');
+const SVG=`<svg viewBox="0 0 200 300"><g stroke="#c9a58b" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"><circle cx="100" cy="35" r="22" fill="#fff6ee"/><path d="M100 57V150M100 80L45 108L22 150M100 80L155 108L178 150M100 150L82 208L76 268L62 270M100 150L118 208L124 268L138 270"/></g></svg>`;
+$('touchBody').innerHTML=SVG;
+for(const k in PT){
+  const e=document.createElement('button');e.className='hot';e.dataset.pt=k;
+  e.style.left=PT[k][0]/2+'%';e.style.top=PT[k][1]/3+'%';$('touchBody').appendChild(e);
+}
+const tq=shuf(Object.keys(PT)).slice(0,6);let ti=0,miss=false,pts=0;reg('s8',tq.length);
+const tText=()=>`Toca ${poss(tq[ti],'tu')} ${tq[ti]}`;
+function tSay(){if(ti<tq.length)speakSpanish(tText());}
+function tShow(){$('tPrompt').textContent=ti<tq.length?`👂 ${tText()}`:'¡Muy bien! 🎉';}
+document.querySelectorAll('#touchBody .hot').forEach(h=>h.onclick=()=>{
+  if(ti>=tq.length)return;
+  const fb=$('fb8');
+  if(h.dataset.pt===tq[ti]){
+    h.classList.add('ok');setTimeout(()=>h.classList.remove('ok'),600);
+    if(!miss)pts++;miss=false;ti++;setScore('s8',pts);tShow();
+    if(ti===tq.length){fb.textContent=`Done! ${pts} / ${tq.length} on the first try. 👆`;fb.className='feedback '+(pts===tq.length?'good':'bad');}
+    else{fb.textContent='';tSay();}
+  }else{
+    miss=true;h.classList.add('no');setTimeout(()=>h.classList.remove('no'),600);
+    fb.textContent=`Not that one. ${tText()}`;fb.className='feedback bad';
+  }
+});
+tShow();
+
+/* ---------- 9. ORDENA LA FRASE ---------- */
+const ORD=["Tengo el pelo largo y rubio","Ella tiene los ojos verdes","Yo toco mi nariz"];
+const ordDone=new Set();reg('s9',ORD.length);
+ORD.forEach((sent,idx)=>{
+  const words=sent.split(' '),box=document.createElement('div');box.className='lee-item';
+  box.innerHTML=`<div class="bank"></div><div class="sent-seq"></div><button class="check-btn">Start again</button>`;
+  const bank=box.querySelector('.bank'),seq=box.querySelector('.sent-seq');let sel=[];
+  const render=()=>{
+    bank.innerHTML='';
+    shuf(words).forEach(w=>{
+      const b=document.createElement('button');b.className='object-chip';b.textContent=w;
+      b.onclick=()=>{
+        sel.push(w);b.disabled=true;seq.textContent=sel.join(' ');
+        if(sel.length===words.length){
+          const fb=$('fb9');
+          if(sel.join(' ')===sent){ordDone.add(idx);seq.textContent='✅ '+sent+'.';speakSpanish(sent);fb.textContent='';setScore('s9',ordDone.size);}
+          else{fb.textContent="Not quite. Press “Start again” and try that sentence again.";fb.className='feedback bad';}
+        }
+      };
+      bank.appendChild(b);
+    });
+  };
+  box.querySelector('button.check-btn').onclick=()=>{sel=[];seq.textContent='';ordDone.delete(idx);setScore('s9',ordDone.size);$('fb9').textContent='';render();};
+  render();$('ordGrid').appendChild(box);
+});
+
+/* ---------- EXTRA EXERCISES 10-20 ---------- */
+Object.assign(NAMES,{s10:"10. ¿Dónde está?",s11:"11. ¿Con qué?",s12:"12. Ordena las letras",s13:"13. Letra que falta",s14:"14. Grande o pequeño",s15:"15. Tipos de pelo",s16:"16. Está o están",s17:"17. Une con el inglés",s18:"18. Verdadero o Falso",s19:"19. Lectura: Lola",s20:"20. Dictado"});
+function addCard(n,title,badge,instr){
+  const s=document.createElement('section');s.className='card';s.id='card'+n;
+  s.innerHTML=`<h2>${n}. ${title} <span class="badge">${badge}</span></h2><p class="instructions">${instr}</p><div id="g${n}"></div><button class="check-btn" onclick="grade('#g${n}','fb${n}','s${n}')">Check</button><div class="feedback" id="fb${n}"></div>`;
+  $('extraCards').appendChild(s);return $('g'+n);
+}
+function selItem(g,html,answer,opts){
+  const d=document.createElement('div');d.className='lee-item';
+  d.innerHTML=html.replace('___',`<select data-answer="${answer}"></select>`);
+  mkOpts(d.querySelector('select'),[["","..."],...opts.map(x=>[x,x])]);g.appendChild(d);return d;
+}
+
+/* 10. ¿Dónde está? (cara) */
+(()=>{const g=addCard(10,'📍 ¿Dónde está?','La cara','Where is each part of the face? Choose Arriba (top), En el medio (middle) or Abajo (bottom).');
+const I=[["las cejas","Arriba"],["la nariz","En el medio"],["los dientes","Abajo"],["el pelo","Arriba"],["la barbilla","Abajo"],["las mejillas","En el medio"]];reg('s10',I.length);
+I.forEach(([w,a])=>selItem(g,`${w} → ___`,a,["Arriba","En el medio","Abajo"]));})();
+
+/* 11. ¿Con qué? */
+(()=>{const g=addCard(11,'👀 ¿Con qué?','Sentences','Write the missing part of the face. Press the button to listen.');
+const CL=["Veo con los [[ojos]].","Huelo con la [[nariz]].","Escucho con las [[orejas]].","Como con la [[boca]] y los [[dientes]].","Me peino el [[pelo]]."];reg('s11',6);
+CL.forEach(t=>{const d=document.createElement('div');d.className='lee-item';d.innerHTML=t.replace(/\[\[(.+?)\]\]/g,'<input type="text" data-answer="$1" style="width:100px;text-align:center">');g.appendChild(d);});
+const b=document.createElement('button');b.className='check-btn';b.textContent='🔊 Listen';b.onclick=()=>speakSpanish(CL.map(t=>t.replace(/\[\[(.+?)\]\]/g,'___')).join(' ').replace(/___/g,'…'));
+// listen reads the full sentences with the answers
+b.onclick=()=>speakSpanish(CL.map(t=>t.replace(/\[\[(.+?)\]\]/g,'$1')).join(' '));
+g.appendChild(b);})();
+
+/* 12. Ordena las letras */
+(()=>{const g=addCard(12,'🔤 Ordena las letras','Unscramble','The letters are mixed up. Write the correct word!');g.className='scramble-grid';
+const sc=w=>{let r;do{r=shuf(w.split('')).join('');}while(r===w);return r;};
+const W=["cuello","brazo","nariz","dientes","rodilla"];reg('s12',W.length);
+W.forEach(w=>{const d=document.createElement('div');d.className='scramble-item';d.innerHTML=`<div class="scramble-word">${sc(w).toUpperCase()}</div><input type="text" data-answer="${w}" placeholder="write the word...">`;g.appendChild(d);});})();
+
+/* 13. Letra que falta */
+(()=>{const g=addCard(13,'✏️ Letra que falta','Missing letter','Write the letter that is missing in each word.');g.className='fill-grid';
+const W=[["cejas",1],["mejillas",3],["tobillo",3],["hombros",2],["barbilla",3],["cabeza",2]];reg('s13',W.length);
+W.forEach(([w,i])=>{const d=document.createElement('div');d.className='fill-item';d.innerHTML=`<span>${w.slice(0,i)}</span><input maxlength="1" data-answer="${w[i]}"><span>${w.slice(i+1)}</span>`;g.appendChild(d);});})();
+
+/* 14. Grande o pequeño */
+(()=>{const g=addCard(14,'📏 Grande o pequeño','Adjectives','Read the English and choose the correct Spanish adjective.');
+const I=[["small ears → orejas ___","pequeñas"],["big mouth → boca ___","grande"],["big nose → nariz ___","grande"],["small mouth → boca ___","pequeña"],["big ears → orejas ___","grandes"]];reg('s14',I.length);
+I.forEach(([t,a])=>selItem(g,t,a,["grande","grandes","pequeña","pequeñas"]));})();
+
+/* 15. Tipos de pelo */
+(()=>{const g=addCard(15,'💇 Tipos de pelo','El pelo','Choose the Spanish word for each kind of hair.');
+const I=[["curly","rizado"],["straight","liso"],["wavy","ondulado"],["long","largo"],["short","corto"]];reg('s15',I.length);
+I.forEach(([en,es])=>selItem(g,`${en} hair → el pelo ___`,es,shuf(I.map(x=>x[1]))));})();
+
+/* 16. Está o están */
+(()=>{const g=addCard(16,'❓ Está o están','Grammar','Choose <b>está</b> (one) or <b>están</b> (more than one).');
+const I=[["la nariz","está"],["los ojos","están"],["las orejas","están"],["la boca","está"],["los dientes","están"],["el codo","está"]];reg('s16',I.length);
+I.forEach(([w,a])=>selItem(g,`¿Dónde ___ tu ${w.replace(/^(el|la|los|las) /,'')}?`.replace('tu ',w.match(/^(los|las)/)?'tus ':'tu '),a,["está","están"]));})();
+
+/* 17. Une con el inglés */
+(()=>{const g=addCard(17,'🔗 Une con el inglés','Vocabulary','Read the Spanish and choose the English meaning.');
+const I=[["la mano","hand"],["la pierna","leg"],["los hombros","shoulders"],["el cuello","neck"],["el tobillo","ankle"]];reg('s17',I.length);
+const en=I.map(x=>x[1]);I.forEach(([es,e])=>selItem(g,`${es} → ___`,e,shuf(en)));})();
+
+/* 18. Verdadero o Falso */
+(()=>{const g=addCard(18,'✅ Verdadero o Falso','V / F','Is the sentence true (V) or false (F)?');
+const I=[["Escuchamos con las orejas.","V"],["Los dientes están en la boca.","V"],["La rodilla está en el brazo.","F"],["Huelo con la boca.","F"],["El codo está en el brazo.","V"]];reg('s18',I.length);
+I.forEach(([t,a])=>{const d=document.createElement('div');d.className='lee-item';d.innerHTML=`${t} → <select data-answer="${a}"></select>`;mkOpts(d.querySelector('select'),[["","..."],["V","V (Verdadero)"],["F","F (Falso)"]]);g.appendChild(d);});})();
+
+/* 19. Lectura: Lola */
+(()=>{const g=addCard(19,'📖 Lectura: Lola','Reading','Read (or listen to) the text. Then choose the correct answer.');
+const T="Me llamo Lola. Tengo el pelo largo y liso. Tengo los ojos marrones y la boca pequeña.";
+const box=document.createElement('div');box.className='read-box';box.innerHTML=`<b>👧 LOLA</b><br>${T}<br><button class="check-btn">🔊</button>`;
+box.querySelector('button').onclick=()=>speakSpanish(T);g.appendChild(box);
+const I=[["¿Cómo es el pelo de Lola? ___","largo y liso",["largo y liso","corto y rizado","largo y rubio"]],["¿De qué color son sus ojos? ___","marrones",["azules","verdes","marrones"]],["¿Cómo es su boca? ___","pequeña",["grande","pequeña","rubia"]]];reg('s19',I.length);
+I.forEach(([t,a,o])=>selItem(g,t,a,o));})();
+
+/* 20. Dictado */
+(()=>{const g=addCard(20,'🎧 Dictado','Dictation','Press 🔊, listen to the sentence, and write the missing word.');
+const I=[["Toco mi ___.","nariz"],["Tengo los ojos ___.","azules"],["Ella tiene el pelo ___.","rizado"],["Tú tocas tus ___.","rodillas"]];reg('s20',I.length);
+I.forEach(([t,a])=>{const d=document.createElement('div');d.className='lee-item';
+d.innerHTML=`<button type="button" class="check-btn">🔊</button> ${t.replace('___',`<input type="text" data-answer="${a}" style="width:110px;text-align:center">`)}`;
+d.querySelector('button').onclick=()=>speakSpanish(t.replace('___',a));g.appendChild(d);});})();
+
+/* ---------- RESULT ---------- */
+function showResult(){
+  const t=Object.values(MAX).reduce((a,b)=>a+b,0),c=Object.values(scores).reduce((a,b)=>a+b,0);
+  const pct=Math.round(c/t*100);
+  const pending=Object.keys(MAX).filter(k=>!done.has(k));
+  const msg=pct>=90?"¡Excelente! 🏆 You know this unit very well.":pct>=70?"¡Muy bien! 🌟 Review the red answers and you will be perfect.":pct>=50?"¡Bien! 👍 Go back to the flashcards and try again.":"¡Ánimo! 💪 Review the flashcards and try the quiz again.";
+  $('result').innerHTML=
+    `<div class="res-big">${c} / ${t} · ${pct}%</div>`+
+    `<div class="birthday-sentence" style="text-align:center">${msg}</div>`+
+    Object.keys(MAX).map(k=>`<div class="res-row"><span>${NAMES[k]}</span><b>${scores[k]} / ${MAX[k]}</b></div>`).join('')+
+    (pending.length?`<p class="instructions" style="text-align:center;margin-top:10px">You have not pressed “Check” in: ${pending.map(k=>NAMES[k]).join(', ')}.</p>`:'');
+  if(pct>=80&&!pending.length)launchConfetti();
+  $('result').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+</script>
+</body>
+</html>
