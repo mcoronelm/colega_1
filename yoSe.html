@@ -312,11 +312,25 @@ ACTIVITIES.forEach(a=>{
 
 function speakSpanish(text){
   if(!('speechSynthesis' in window)) return;
-  window.speechSynthesis.cancel();
-  const utter = new SpeechSynthesisUtterance(text);
-  utter.lang = 'es-ES';
-  utter.rate = 0.85;
-  window.speechSynthesis.speak(utter);
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()==='es-es')||
+    voices.find(v=>/^es(?:-|$)/i.test(v.lang))||
+    voices.find(v=>v.default)||voices[0];
+  if(!voice||!/^es(?:-|$)/i.test(voice.lang)){
+    if(!window.__spanishVoiceWarningShown){
+      window.__spanishVoiceWarningShown=true;
+      if(window.confirm('No hay una voz en español disponible. ¿Quieres ver cómo instalar una desde la configuración del dispositivo?')){
+        window.alert('Para instalar una voz en español:\n\nWindows: Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces.\nmacOS: Ajustes del Sistema > Accesibilidad > Contenido leído > Voz del sistema > Gestionar voces.\n\nDescarga una voz en español y recarga esta página.');
+      }
+    }
+  }
+  const utter=new SpeechSynthesisUtterance(text);
+  utter.rate=.85;
+  if(voice){utter.voice=voice;utter.lang=voice.lang;}
+  else utter.lang='es-ES';
+  synth.speak(utter);
 }
 
 /* ---------- STARS ---------- */

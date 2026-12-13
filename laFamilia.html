@@ -205,8 +205,25 @@ function mkOpts(sel,arr){arr.forEach(([v,t])=>{const o=document.createElement('o
 
 function speakSpanish(text,rate=.85){
   if(!('speechSynthesis' in window))return;
-  speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text);u.lang='es-ES';u.rate=rate;speechSynthesis.speak(u);
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()==='es-es')||
+    voices.find(v=>/^es(?:-|$)/i.test(v.lang))||
+    voices.find(v=>v.default)||voices[0];
+  if(!voice||!/^es(?:-|$)/i.test(voice.lang)){
+    if(!window.__spanishVoiceWarningShown){
+      window.__spanishVoiceWarningShown=true;
+      if(window.confirm('No hay una voz en español disponible. ¿Quieres ver cómo instalar una desde la configuración del dispositivo?')){
+        window.alert('Para instalar una voz en español:\n\nWindows: Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces.\nmacOS: Ajustes del Sistema > Accesibilidad > Contenido leído > Voz del sistema > Gestionar voces.\n\nDescarga una voz en español y recarga esta página.');
+      }
+    }
+  }
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=rate;
+  if(voice){u.voice=voice;u.lang=voice.lang;}
+  else u.lang='es-ES';
+  synth.speak(u);
 }
 let starsEarned=0;
 function earnStar(n){

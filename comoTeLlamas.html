@@ -244,7 +244,28 @@ const form = p => PRON.find(x=>x.v===p).f;
 const shuffle = a => [...a].sort(()=>Math.random()-0.5);
 const $ = id => document.getElementById(id);
 function normalize(s){return s.trim().toLowerCase().replace(/[¿?¡!.,]/g,"").replace(/á/g,"a").replace(/é/g,"e").replace(/í/g,"i").replace(/ó/g,"o").replace(/ú/g,"u").replace(/\s+/g," ").trim();}
-function speakSpanish(t){ if(!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(t); u.lang='es-ES'; u.rate=.85; speechSynthesis.speak(u); }
+function speakSpanish(t){
+  if(!('speechSynthesis' in window))return;
+  const synth=window.speechSynthesis;
+  synth.cancel();
+  const voices=synth.getVoices();
+  const voice=voices.find(v=>v.lang.toLowerCase()==='es-es')||
+    voices.find(v=>/^es(?:-|$)/i.test(v.lang))||
+    voices.find(v=>v.default)||voices[0];
+  if(!voice||!/^es(?:-|$)/i.test(voice.lang)){
+    if(!window.__spanishVoiceWarningShown){
+      window.__spanishVoiceWarningShown=true;
+      if(window.confirm('No hay una voz en español disponible. ¿Quieres ver cómo instalar una desde la configuración del dispositivo?')){
+        window.alert('Para instalar una voz en español:\n\nWindows: Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces.\nmacOS: Ajustes del Sistema > Accesibilidad > Contenido leído > Voz del sistema > Gestionar voces.\n\nDescarga una voz en español y recarga esta página.');
+      }
+    }
+  }
+  const u=new SpeechSynthesisUtterance(t);
+  u.rate=.85;
+  if(voice){u.voice=voice;u.lang=voice.lang;}
+  else u.lang='es-ES';
+  synth.speak(u);
+}
 let starsEarned=0;
 function earnStar(n){ if(n<=starsEarned) return; starsEarned=n; document.querySelectorAll('.star').forEach(s=>{ if(parseInt(s.dataset.i)<=starsEarned) s.classList.add('on'); }); launchConfetti(); }
 function launchConfetti(){

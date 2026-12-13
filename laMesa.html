@@ -344,6 +344,33 @@
       { es: 'la cuchara', plural: 'las cucharas', pattern: 'LA C_CH_R_', icon: '🥄', en: 'spoon' }
     ];
 
+    function speakSpanish(text, rate=1) {
+      if (!('speechSynthesis' in window)) return;
+      const synth = window.speechSynthesis;
+      synth.cancel();
+      const voices = synth.getVoices();
+      const voice = voices.find(v => v.lang.toLowerCase() === 'es-es') ||
+        voices.find(v => /^es(?:-|$)/i.test(v.lang)) ||
+        voices.find(v => v.default) || voices[0];
+      if (!voice || !/^es(?:-|$)/i.test(voice.lang)) {
+        if (!window.__spanishVoiceWarningShown) {
+          window.__spanishVoiceWarningShown = true;
+          if (window.confirm('No hay una voz en español disponible. ¿Quieres ver cómo instalar una desde la configuración del dispositivo?')) {
+            window.alert('Para instalar una voz en español:\n\nWindows: Configuración > Hora e idioma > Voz > Administrar voces > Agregar voces.\nmacOS: Ajustes del Sistema > Accesibilidad > Contenido leído > Voz del sistema > Gestionar voces.\n\nDescarga una voz en español y recarga esta página.');
+          }
+        }
+      }
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.rate = rate;
+      if (voice) {
+        utterance.voice = voice;
+        utterance.lang = voice.lang;
+      } else {
+        utterance.lang = 'es-ES';
+      }
+      synth.speak(utterance);
+    }
+
     let currentSpellingIdx = 0;
     let currentPhraseIdx = 0;
 
@@ -420,10 +447,7 @@
         // Double-click also speaks the word (optional, no flip)
         card.addEventListener('dblclick', (e) => {
           e.stopPropagation();
-          const utterance = new SpeechSynthesisUtterance(item.es);
-          utterance.lang = 'es-ES';
-          window.speechSynthesis.cancel();
-          window.speechSynthesis.speak(utterance);
+          speakSpanish(item.es);
         });
 
         // Prevent text selection on rapid clicks
@@ -563,9 +587,7 @@
       });
     }
     function playAudioPrompt() {
-      const utterance = new SpeechSynthesisUtterance(items[currentListenIdx].es);
-      utterance.lang = 'es-ES';
-      window.speechSynthesis.speak(utterance);
+      speakSpanish(items[currentListenIdx].es);
     }
 
     // 7. IMAGE IDENTIFICATION
